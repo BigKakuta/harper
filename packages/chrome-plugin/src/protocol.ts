@@ -1,7 +1,15 @@
 import type { Dialect, LintConfig, LintOptions, StructuredLintConfig } from 'harper.js';
 import type { UnpackedLintGroups } from 'lint-framework';
 
+export type AutoApplyMode = 'off' | 'single' | 'first';
+
+export function autoApplyMode(value: unknown): AutoApplyMode {
+	return value === 'single' || value === 'first' ? value : 'off';
+}
+
 export type Request =
+	| { kind: 'getAutoApplyMode' }
+	| { kind: 'setAutoApplyMode'; mode: AutoApplyMode }
 	| LintRequest
 	| GetConfigRequest
 	| GetStructuredConfigRequest
@@ -43,6 +51,7 @@ export type Request =
 	| RemoveWeirpackRequest;
 
 export type Response =
+	| { kind: 'getAutoApplyMode'; mode: AutoApplyMode }
 	| LintResponse
 	| GetConfigResponse
 	| GetStructuredConfigResponse

@@ -20,6 +20,7 @@ type Hotkey = {
 };
 
 type FrameworkActions = {
+	onLints?: (target: HTMLElement, text: string, lints: UnpackedLintGroups) => void;
 	ignoreLint?: (hash: string) => Promise<void>;
 	getActivationKey?: () => Promise<ActivationKey>;
 	getHotkey?: () => Promise<Hotkey>;
@@ -222,6 +223,10 @@ export default class LintFramework {
 						forceAllHeadings: isHeading(target),
 						language,
 					});
+
+					if (target instanceof HTMLElement && this.isCurrentTarget(target, targetIdentity)) {
+						this.actions.onLints?.(target, text, lintsBySource);
+					}
 
 					if (isCM) {
 						// We're about to modify a reference, so let's work on a copy.

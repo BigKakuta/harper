@@ -3,6 +3,7 @@ import type { UnpackedLintGroups } from 'lint-framework';
 import { LRUCache } from 'lru-cache';
 import type {
 	ActivationKey,
+	AutoApplyMode,
 	DomainStatus,
 	Hotkey,
 	SetDomainStatusResponse,
@@ -107,6 +108,18 @@ export default class ProtocolClient {
 	/** Persist the optional hover behavior for all extension tabs. */
 	public static async setOpenSuggestionsOnHover(enabled: boolean): Promise<void> {
 		await chrome.runtime.sendMessage({ kind: 'setOpenSuggestionsOnHover', enabled });
+	}
+
+	public static async getAutoApplyMode(): Promise<AutoApplyMode> {
+		return (await chrome.runtime.sendMessage({ kind: 'getAutoApplyMode' })).mode;
+	}
+
+	public static async setAutoApplyMode(mode: AutoApplyMode): Promise<void> {
+		await chrome.runtime.sendMessage({ kind: 'setAutoApplyMode', mode });
+	}
+
+	public static clearLintCache(): void {
+		this.lintCache.clear();
 	}
 
 	public static async getDelay(): Promise<number> {

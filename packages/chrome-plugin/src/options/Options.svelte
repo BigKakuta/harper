@@ -9,7 +9,7 @@ import {
 import { tick } from 'svelte';
 import logo from '/logo.png';
 import ProtocolClient from '../ProtocolClient';
-import type { DomainStatus, Hotkey, Modifier, WeirpackMeta } from '../protocol';
+import type { AutoApplyMode, DomainStatus, Hotkey, Modifier, WeirpackMeta } from '../protocol';
 import { ActivationKey } from '../protocol';
 import StructuredRuleSettings from './StructuredRuleSettings.svelte';
 
@@ -48,6 +48,7 @@ let expandedGroups: Record<string, boolean> = $state({});
 let dialect = $state(Dialect.American);
 let isolateEnglish = $state(false);
 let openSuggestionsOnHover = $state(false);
+let autoApplyMode = $state<AutoApplyMode>('off');
 let delay = $state(0);
 let delayLoaded = $state(false);
 let defaultEnabled = $state(false);
@@ -126,6 +127,7 @@ Promise.all([
 	ProtocolClient.getLintDescriptions(),
 	ProtocolClient.getDialect(),
 	ProtocolClient.getIsolateEnglish(),
+	ProtocolClient.getAutoApplyMode(),
 	ProtocolClient.getDelay(),
 	ProtocolClient.getOpenSuggestionsOnHover(),
 	ProtocolClient.getDefaultEnabled(),
@@ -140,6 +142,7 @@ Promise.all([
 		nextLintDescriptions,
 		nextDialect,
 		nextIsolateEnglish,
+		nextAutoApplyMode,
 		nextDelay,
 		nextOpenSuggestionsOnHover,
 		nextDefaultEnabled,
@@ -153,6 +156,7 @@ Promise.all([
 		lintDescriptions = nextLintDescriptions;
 		dialect = nextDialect;
 		isolateEnglish = nextIsolateEnglish;
+		autoApplyMode = nextAutoApplyMode;
 		delay = nextDelay;
 		openSuggestionsOnHover = nextOpenSuggestionsOnHover;
 		delayLoaded = true;
@@ -769,6 +773,24 @@ async function removeWeirpack(id: string) {
                   </div>
                 </details>
               </section>
+
+              <div class="flex flex-wrap items-center justify-between gap-4 py-3.5">
+                <div class="min-w-48 flex-1">
+                  <h3 id="auto-apply-label" class="text-base font-semibold">Auto-apply suggestions</h3>
+                  <p id="auto-apply-desc" class="text-xs text-gray-600 dark:text-[#d1d5db]!">Correct completed words after you pause typing on enabled sites. The first suggestion can change your meaning.</p>
+                </div>
+                <Select
+                  size="sm"
+                  class="h-9 w-48 shrink-0 outline-none! focus:border-primary! focus:ring-0! focus-visible:ring-2! focus-visible:ring-primary!"
+                  bind:value={autoApplyMode}
+                  on:change={() => ProtocolClient.setAutoApplyMode(autoApplyMode)}
+                  aria-labelledby="auto-apply-label" aria-describedby="auto-apply-desc"
+                >
+                  <option value="off">Off</option>
+                  <option value="single">Single suggestion only</option>
+                  <option value="first">Use first suggestion</option>
+                </Select>
+              </div>
 
               <!-- Delay -->
               <div class="flex items-center justify-between gap-4 py-3.5">

@@ -9,6 +9,7 @@ import {
 import isSubstack from '../isSubstack';
 import isWordPress from '../isWordPress';
 import ProtocolClient from '../ProtocolClient';
+import setupAutoApply from './autoApply';
 import { createGoogleDocsBridgeSync, isGoogleDocsPage } from './googleDocs';
 
 if (isWordPress() || isSubstack()) {
@@ -18,6 +19,7 @@ if (isWordPress() || isSubstack()) {
 const fw = new LintFramework(
 	(text, domain, options) => ProtocolClient.lint(text, domain, options),
 	{
+		onLints: (target, text, groups) => autoApply(target, text, groups),
 		ignoreLint: (hash) => ProtocolClient.ignoreHash(hash),
 		getActivationKey: () => ProtocolClient.getActivationKey(),
 		getHotkey: () => ProtocolClient.getHotkey(),
@@ -36,6 +38,8 @@ const fw = new LintFramework(
 		},
 	},
 );
+
+const autoApply = setupAutoApply(fw);
 
 // Read once at startup; changes to this preference require a page reload.
 ProtocolClient.getOpenSuggestionsOnHover()

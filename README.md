@@ -10,6 +10,23 @@
 ![Downloads](https://img.shields.io/github/downloads/automattic/harper/total?label=Binary+Downloads)
 ![Obsidian Plugin Downloads](https://img.shields.io/github/downloads/automattic/harper-obsidian-plugin/total?label=Obsidian+Plugin+Downloads)
 
+## Automatic corrections in this fork
+
+Open the browser extension’s **Options → General → Auto-apply suggestions**. The default is **Off**.
+Choose **Single suggestion only** to keep alternatives for manual review, or **Use first suggestion** to accept Harper’s first choice even when there are alternatives.
+Harper ranks spelling candidates by similarity and context. Grammar rules supply their own suggestion order. Either mode can make mistakes.
+
+On enabled sites, Harper waits at least 400 ms after you type and corrects completed words in the active text field or editable paragraph.
+Use the browser’s Undo command to reverse a correction. Google Docs, CodeMirror and changes across rich text formatting boundaries still require manual review.
+
+To build this fork, follow the [development setup](docs/contributors/environment.md) and run `just build-chrome-plugin` or `just build-firefox-plugin`.
+Both commands write to `packages/chrome-plugin/build`, so load the build for your browser.
+In Chrome, enable Developer mode at `chrome://extensions` and choose **Load unpacked**.
+In Firefox, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select the build’s `manifest.json`.
+Disable any other copy of Harper while using this fork.
+
+## About Harper
+
 Harper is an English grammar checker designed to be _just right._
 I created it after years of dealing with the shortcomings of the competition.
 

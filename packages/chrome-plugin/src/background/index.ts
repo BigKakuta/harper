@@ -11,6 +11,7 @@ import {
 	ActivationKey,
 	type AddToUserDictionaryRequest,
 	type AddWeirpackRequest,
+	autoApplyMode,
 	type ClearIgnoredLintsResponse,
 	createUnitResponse,
 	type GetActivationKeyResponse,
@@ -256,6 +257,15 @@ function handleRequest(message: Request, sender?: chrome.runtime.MessageSender):
 		case 'setOpenSuggestionsOnHover':
 			return chrome.storage.local
 				.set({ openSuggestionsOnHover: message.enabled === true })
+				.then(createUnitResponse);
+		case 'getAutoApplyMode':
+			return chrome.storage.local.get('autoApplyMode').then((stored) => ({
+				kind: 'getAutoApplyMode',
+				mode: autoApplyMode(stored.autoApplyMode),
+			}));
+		case 'setAutoApplyMode':
+			return chrome.storage.local
+				.set({ autoApplyMode: autoApplyMode(message.mode) })
 				.then(createUnitResponse);
 		case 'getDelay':
 			return handleGetDelay(message);
